@@ -1,41 +1,37 @@
-# Brute Force Code & Optimal Code
+# Brute Force Code
 class Solution:
-    def __init__(self):
-        # store the total number of elements in the input array.
-        self.n = 0
-    def backtrack(self, nums, idx, curr, result):
-        # check whether the current subsequence
-        # is valid subsequence is valid if it contains at least 2 elements.
-        if len(curr) > 1:
-            # store a copy of the current subsequence use copy() because curr will be modified later during backtracking.
-            result.append(curr.copy())
-        # avoid duplicate choices at this level set stores values that have already been used at the current recursion level this prevents generating the same subsequence multiple times when duplicate values exist.
-        st = set()
-        # try every possible next element start from idx because a subsequence must preserve the original order of elements.
-        for i in range(idx, self.n):
-            # choose nums[i] when:
-            # 1. curr is empty nums[i] is greater than or equal to the last element of curr this ensures the subsequence is non-decreasing.
-            # 2. nums[i] has not already been used at this recursion level.
-            if ((not curr or nums[i] >= curr[-1])and nums[i] not in st):
-                # choose nums[i] add the current number to the subsequence.
-                curr.append(nums[i])
-                # explore further choices move to i + 1 because cannot reuse the same array position.
-                self.backtrack(nums, i + 1, curr,result)
-                # backtrack remove the last element so that can try another possible choice.
-                curr.pop()
-                # mark this value as used at the current recursion level if the same value appears again at this level, skip it.
-                st.add(nums[i])
+    def backtrack(self, nums: list[int], index: int, current: list[int], result: list[list[int]]):
+        # check whether the current subsequence contains at least two elements subsequence with one element is not valid for this problem therefore add it to the result only when its length is > 1
+        if len(current) > 1:
+            # add copy of the current subsequence to the result without copying result could contains references to the same list and later modificcation would affect previously stored subsequence
+            result.append(current.copy())
+        # create set to store values already considered at the current recursion level 
+        stores_values = set()
+        # explore all possible elements starting from index start from index instend of 0 because subseqeunce must preserve the original relative order of array element so, self.n represents the total number of element in nums
+        for i in range(index, self.n):
+            # check two conditions before choosing nums[i]
+            # condition 1 : either the current subsequnece is empty or nums[i] must be greater than or equal to the last element already present in curr that subsequence is non decreasing
+            # condition 2: nums[i] must not have already been considered at the current recursion level this prevent generating duplicates subsequences
+            if ((not current or nums[i] >= current[-1]) and nums[i] not in stores_values):
+                # choose : add the current element to the subsquence since nums[i] satifies to non decreasing condition current remain valid non decreasing subsequence
+                current.append(nums[i])
+                # explore : recursively search for the next element pass i + 1 because subsequent element must come after the current element in the original array this prevent the order required for subsequence and ensures that an array index is not reused
+                self.backtrack(nums, i + 1, current, result)
+                # unchose : remove the last element that added this restores current to its previous state so that can explore another possible choice
+                current.pop()
+                # mark nums[i] as already considered at this recursion level if the same values appears again in the remaining array at this level it will be skipped add the value after exploring its branch because to explore this values once first
+                stores_values.add(nums[i])
     def findSubsequences(self, nums: list[int]) -> list[list[int]]:
-        # store the number of elements in nums.
+        # stores the total number of element in input array this is used by backtrack() to determine when to the loop should stop
         self.n = len(nums)
-        # store all valid subsequences.
+        # create an empty list to store all valid subsequence 
         result = []
-        # store the subsequence currently being built.
-        curr = []
-        # start backtracking from index 0.
-        self.backtrack(nums, 0, curr, result)
-        # return all valid non-decreasing subsequences of length at least 2.
-        return result
+        # create an empty list to bulid one subsequence at times
+        current = []
+        # start the backtracking process from index 0 
+        self.backtrack(nums, 0, current, result)
+        # return all unique non decreasing subsequence 
+        return result 
 
 # Time Complexity : O(N)
 # Space Complexity : O(N)
