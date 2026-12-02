@@ -1,36 +1,43 @@
 # Brute Force Code & Optimal Code
 class Solution:
-    def solve(self, candidates, target, curr, result, idx):
-        # if the remaining target becomes negative the current combination cannot be valid since all candidate values are positive adding more elements will only make the target smaller.
+    def __init__(self):
+        # store all valid combinations whose sum equals target.
+        self.result = []
+    def solve(self, candidates: list[int], target: int, curr: list[int], idx: int) -> None:
+        # base case : if the remaining target becomes negative the sum of the selected elements has exceeded the original target since candidates contain positive numbers adding more elements cannot make the sum smaller therefore, this recursive path cannot produce a valid combination, so we stop exploring it.
         if target < 0:
             return
-        # if the remaining target becomes 0 the current combination adds up exactly to the required target.
+        # if the remaining target becomes 0 the sum of the selected elements equals the original target therefore, we have found one valid combination.
         if target == 0:
-            # store a copy of the current combination.
-            result.append(curr.copy())
+            # store a copy of the current combination use copy() because curr is a mutable list that will be modified by append() and pop() during the backtracking process without copy(), the result would store a reference to curr, and later modifications could change it.
+            self.result.append(curr.copy())
+            # return because the current combination is already complete.
             return
-        # try choosing every candidate starting from the current index.
+        # try all possible candidates  start the loop from idx instead of index 0 this ensures that we only consider candidates from the current index onward because the array is sorted, this also helps us generate combinations in a consistent order.
         for i in range(idx, len(candidates)):
-            # skip duplicate values at the same recursion level if the first 1 has already started a branch at this level, the second 1 should not start another identical branch.
+            # skip duplicates check whether the current candidate is equal to the previous candidate i > idx ensures that we skip duplicates only within the same recursion level if candidates[i] == candidates[i - 1] already explored this value at the current recursion level therefore, choosing it again here would generate duplicate combinations.
             if i > idx and candidates[i] == candidates[i - 1]:
                 continue
-            # choose candidates[i].
+            # choose : include the current candidate in the combination append() adds candidates[i] to the end of curr.
             curr.append(candidates[i])
-            # recursively process the remaining candidates pass i + 1 because every element can be used at most once.
-            self.solve(candidates, target - candidates[i],curr, result, i + 1)
-            # backtrack remove the chosen element so that can try another candidate.
+            # recursive call : recursively search for the remaining target subtract the selected candidate from target because this candidate is now part of curr pass i + 1 as the next starting index this is important because each candidate can be used only once starting from i + 1 prevents the current candidate from being selected again.
+            self.solve(candidates, target - candidates[i], curr, i + 1)
+            # undo / backtack : remove the last selected candidate from curr restores curr to its previous state now the loop can try another candidate without keeping the previous selection.
             curr.pop()
-    def combinationSum2(self, candidates: list[int],target: int) -> list[list[int]]:
-        # sort the candidates sorting places duplicate values next to each other which allows us to easily skip duplicate branches.
+    def combinationSum2(self, candidates: list[int], target: int) -> list[list[int]]:
+        # reset the result list so that it does not contain combinations from any previous method call.
+        self.result = []
+        # sort candidates in ascending order.
         candidates.sort()
-        # store all valid combinations.
-        result = []
-        # store the combination currently being constructed.
+        # create an empty list to store the current combination.
         curr = []
-        # start backtracking from index 0.
-        self.solve(candidates, target, curr, result, 0)
-        # return all unique combinations whose sum is equal to target.
-        return result
+        # start the backtracking process.
+        # 1. target = original target
+        # 2. curr = empty combination
+        # 3. idx = 0, meaning we can start from the first candidate.
+        self.solve(candidates, target, curr, 0)
+        # return all unique combinations whose sum equals target.
+        return self.result
 
 # Time Complexity : O(N)
 # Space Complexity : O(N)
