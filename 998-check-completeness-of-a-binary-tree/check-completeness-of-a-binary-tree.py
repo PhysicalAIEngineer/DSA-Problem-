@@ -1,29 +1,32 @@
-# Brute Force Code & Optimal Code 
+# Brute Force Code & Optimal code
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
 class Solution:
-    def countnodes(self, root):
-        # base case : if the current node is full this subtree contain 0 nodes
+    def countnodes(self, root: optional[treenode]):
+        # if the current node is none there are no nodes in this subtree
         if root is None:
             return 0
-        # count the current node as 1 then recursively count : 1. all node in the left subtree & 2. all node is the right subtree so, total = current node + left subtree + right subtree
+        # count the current root node then recursively count all nodes in the left subtree and all nodes in the right subtree add all three counts to get the total nunber of nodes presents in the current subtree
         return (1 + self.countnodes(root.left) + self.countnodes(root.right))
-    def DFS(self , root, i, totalnodes):
-        # if the current node is null, there is no invalid node on this path therefore this path is valid
+    def DFS(self, root: optional[treenode], current_node_index: int, totalnodes: int):
+        # base case : if the current node is none this position does not contain as actual tree node so an empty position is valid return trur this also allow node to have missing child without automatically making the treee incomplete
         if root is None:
             return True
-        # in complete binary tree nodes are assigned positions using array indexing if node has index i : left child -> 2 * i & right child -> 2 * i + 1 so if nodes get as index greater than the total number of nodes there must be missing position before this node that mean the tree is not complete
-        if i > totalnodes:
+        # check the current node index in the array representation of binary tree the root starts at index 1 if any node has as index greater than totalnodes this means the tree is not complete
+        if current_node_index > totalnodes:
             return False
-        # recusively check both subtree : 1. left child index (2 * i) and 2. right child index (2 * i + 1) so both subtrees must satisfy the indexing rules
-        return (self.DFS(root.left, 2 * i, totalnodes) and self.DFS(root.right, 2 * i + 1, totalnodes))
-    def isCompleteTree(self, root):
-        # first count the total number of nodes present in the trees
+        # check left and right subtree using the array representation of binary treee if the current node has index current_node_index : left child index = 2 * current_node_index and right child index = 2 * current_node_index + 1 recusively check wheater the left subtree satisfies the completeness condition the current subtree is valid only if both recursive check return true
+        return (self.DFS(root.left, 2 * current_node_index, totalnodes) and self.DFS(root.right, 2 * current_node_index + 1, totalnodes))
+    def isCompleteTree(self, root: TreeNode | None) -> bool:
+        # first count the total number of nodes present in the binary tree
         totalnodes = self.countnodes(root)
-        # assign index 1 to the root
-        i = 1
-        # start DFS from the root every exisiting nodes must have as index less than or equal to totalnodes
-        return self.DFS(root, i, totalnodes)
+        # start assigning indices from 1 the root node alwasys has index 1
+        current_node_index = 1
+        # check wheater every existing node has an index less than or equal to the total number of nodes if all nodes satisfy this condition the binary tree is complete
+        return self.DFS(root, current_node_index, totalnodes)
 
 # Time Complexity : O(N)
 # Space Complexity : O(N)
-
-        
