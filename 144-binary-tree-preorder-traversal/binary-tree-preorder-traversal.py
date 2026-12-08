@@ -1,27 +1,27 @@
-# Brute Force & Optimal Code
+# Brute Force Code & Optimal Code
 class Solution:
     def preorderTraversal(self, root: Optional[TreeNode]) -> List[int]:
-        # if the tree is empty return empty list
+        # if the binary tree is empty there are no nodes to traverse return an empty list.
         if not root:
             return []
-        # stack is used to simulate start with the root node
+        # create a stack to simulate recursive DFS initially, push the root node because preorder traversal always starts from the root.
         stack = [root]
-        # store the preorders traversal result
+        # create a list to store the preorder traversal nodes will be added in this order: root -> left subtree -> right subtree.
         result = []
-        # continue until there are no nodes left to process
+        # continue processing nodes until the stack becomes empty an empty stack means there are no remaining nodes that need to be visited.
         while stack:
-            # pop the top node from the stack
+            # remove and retrieve the top node from the stack since a stack follows LIFO (Last In, First Out) the most recently pushed node is processed first.
             node = stack.pop()
-            #  visit the node (preorder : node -> left -> right)
+            # visit the current node by adding its value to the preorder traversal result this represents the root step of preorder traversal.
             result.append(node.val)
-            # push right child first so the left child is processed first since stack is LIFO 
+            # push the right child first before the left child because the stack follows LIFO. this ensures that the right child remains below the left child in the stack and is processed after the left subtree.
             if node.right:
                 stack.append(node.right)
-            # push the left child after right
+            # push the left child after the right child since the left child is pushed last it will be popped and processed first this maintains the preorder order: root -> left -> right.
             if node.left:
                 stack.append(node.left)
-        # return the preorders traversal result
+        # return the complete preorder traversal.
         return result
 
 # Time Complexity : O(N)
-# Space Complexity : O(1)
+# Space Complexity : O(N)
