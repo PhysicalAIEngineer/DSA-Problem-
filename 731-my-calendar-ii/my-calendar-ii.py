@@ -1,36 +1,38 @@
 # Brute Force Code & Optimal Code
 class MyCalendarTwo:
     def __init__(self):
-        # store all regions that are already covered by two events this region cannot overlap with a new event because that would create a triple booking.
-        self.doubleOverlappedRegion = []
-        # store every event that has been successfully booked.
-        self.overallBookings = []
-    def checkOverlap(self, start1: int, end1: int, start2: int, end2: int) -> bool:
-        # check whether two intervals overlap the intervals overlap when: max(start1, start2) < min(end1, end2)
-        return max(start1, start2) < min(end1, end2)
-    def findOverlappedRegion(self, start1: int, end1: int,start2: int, end2: int) -> tuple:
-        # find the exact region where the two intervals overlap start of the overlap is the later of the two start times end of the overlap is the earlier of the two end times.
-        return (max(start1, start2), min(end1, end2))
-    def book(self, start: int, end: int) -> bool:
-        # check for triple booking doubleOverlappedRegion contains regions where two events are already booked if the new event overlaps with any of these
-        # regions, that part would be covered by
-        # three events triple booking is not allowed.
-        for region in self.doubleOverlappedRegion:
-            # check whether the new event overlaps with an already double-booked region.
-            if self.checkOverlap(region[0], region[1], start, end):
-                # triple booking would occur so reject the new event.
+        # create a dictionary to store booking events.
+        # 1. key   = time at which an event occurs.
+        # 2. value = change in the number of active bookings.
+        # every booking [startTime, endTime) generates two events:
+        # 1. +1 at startTime: new booking becomes active.
+        # 2. -1 at endTime: booking stops being active.
+        # use a dictionary instead of a normal difference array because the event times can be large.
+        self.events = {}
+    def book(self, startTime: int, endTime: int) -> bool:
+        # add the new booking to the evernts increase the event count at startTime by 1 this represents the beginning of the new booking get(startTime, 0) returns the existing event value if startTime is already present in the dictionary otherwise, it returns 0 then add 1 because one additional booking starts here.
+        self.events[startTime] = self.events.get(startTime, 0) + 1
+        # decrease the event count at endTime by 1 this represents the ending of the new booking at endTime, this booking is no longer active together, these two updates represent the half-open interval [startTime, endTime).
+        self.events[endTime] = self.events.get(endTime, 0) - 1
+        # intialize the active booking counter  store the number of bookings currently active during the sweep line traversal initially, no bookings are active before processing the first event.
+        count = 0
+        # apply the sweep line technique process all event times in ascending order sorting ensures that booking starts and ends are processed in chronological order this allows us to reconstruct the number of active bookings at every point in time.
+        for time in sorted(self.events):
+            # apply the event change at the current time.
+            # 1. positive value means bookings are starting.
+            # 2. negative value means bookings are ending.
+            # resulting count represents the number of active bookings immediately after applying all changes at this timestamp.
+            count += self.events[time]
+            # check wheater triple booking occurs  MyCalendarTwo allows at most two simultaneous
+            # bookings if the active booking count becomes greater than 2 at least three bookings overlap therefore, the newly added booking must be rejected.
+            if count > 2:
+                # rollback the invalid booking  undo the starting event of the newly added booking.previously increased the event count at startTime by 1 subtract 1 to restore its original value.
+                self.events[startTime] -= 1
+                # undo the ending event of the newly added booking previously decreased the event count at endTime by 1 add 1 to restore its original value.
+                self.events[endTime] += 1
+                # return False because this booking would cause three or more simultaneous bookings rollback ensures that the calendar remains unchanged by the rejected booking.
                 return False
-        # find new double-booked region now check the new event against every successfully booked even any overlap between them means that those time periods will now be covered by two events.
-        for booking in self.overallBookings:
-            # check whether the new event overlaps with the current existing booking.
-            if self.checkOverlap(booking[0], booking[1],start,end):
-                # find the exact region where the existing booking and the new booking overlap.
-                overlap = self.findOverlappedRegion(booking[0],booking[1],start,end)
-                # store this region as a double-booked region in the future, a new event cannot overlap with this region because that would create a triple booking.
-                self.doubleOverlappedRegion.append(overlap)
-        # store the new booking new event did not create a triple booking so it is safe to add it to all bookings.
-        self.overallBookings.append((start, end))
-        # booking was successfully added.
+        # accept the valid booking if the entire sweep line traversal completes without finding an active booking count greater than 2 the new booking is valid keep the updated event dictionary because the booking has been successfully accepted.
         return True
 
 # Time Complexity : O(N)
