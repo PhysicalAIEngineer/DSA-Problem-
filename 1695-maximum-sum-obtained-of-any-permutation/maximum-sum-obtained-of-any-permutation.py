@@ -40,3 +40,5 @@ class Solution:
         # return the maximum possible sum modulo m
         return result   
         
+# Time Complexity : O(N)
+# Space Complexity : O(N)
