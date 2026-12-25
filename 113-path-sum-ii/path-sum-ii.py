@@ -1,30 +1,33 @@
 # Brute Force Code & Optimal Code
 class Solution:
-    def collectpaths(self, root, curr, temp, result):
-        # if the current node is none there is no path to process 
-        if root is None:
-            return 
-        # add the current node values to current path
+    # collect all valid root to leaf paths
+    def collectPaths(self, root, curr, temp, result):
+        # base case: if the current node is None, there is no node to process, so return immediately.
+        if not root:
+            return
+        # add the current node's value to the current path temp stores the path from the root to the current node.
         temp.append(root.val)
-        # check if the current node is leaf node and its values is equal to the remaining required sum
-        if root.left is None and root.right is None and root.val == curr:
-            # valid root to leaf path is found make copy of temp and store it in result
+        # check wheater the current path is valid  a valid path must satisfy BOTH conditions:
+        # 1. current node must be a leaf node leaf has no left child and no right child.
+        # 2. The current node value must equal curr represents the remaining sum needed after subtracting the values of previous nodes.
+        if (root.left is None and root.right is None and root.val == curr):
+            # found a valid root-to-leaf path append a COPY of temp to result use temp.copy() because temp will be modified later during backtracking.
             result.append(temp.copy())
-        # move to the left subtree subtract the current node value from the remaining sum
-        self.collectpaths(root.left, curr - root.val, temp, result)
-        # move to the right subtree subtract the current node value from the remaining sum
-        self.collectpaths(root.right, curr - root.val, temp, result)
-        # backtrack remove the current node after returning to the present
-        temp.pop()
-    def pathSum(self, root, sum):
-        # list store all valid paths
+        # explore the left subtree subtract the current node's value from curr pass the remaining sum to the left child the recursive call explores every possible root-to-leaf path through the left subtree.
+        self.collectPaths(root.left, curr - root.val, temp, result)
+        # explore the right subtree  the current node's value is also subtracted because it is part of the path being explored.
+        self.collectPaths(root.right, curr - root.val, temp, result)
+        # backtrack remove the current node's value from temp this restores the path to its previous state before the current node was added this is important because the recursive call has finished exploring both subtrees now the parent can continue exploring another branch without including the current node.
+        temp.pop() 
+    def pathSum(self, root: Optional[TreeNode], targetSum: int) -> list[list[int]]:
+        # store all valid root-to-leaf paths.
         result = []
-        # temporary list used to bulid the current path
+        # temporary list representing the current root-to-current-node path during DFS.
         temp = []
-        # start DFS traversal from the root sum is the required target sum
-        self.collectpaths(root, sum, temp, result)
-        # return all root to leaf paths whose sum equal target
-        return result 
+        # start DFS from the root initially, the remaining sum is the complete target sum because no node has been visited yet.
+        self.collectPaths(root, targetSum, temp, result)
+        # return all root-to-leaf paths whose sum is equal to targetSum.
+        return result
 
 # Time Complexity : O(N)
 # Space Complexity : O(N)
