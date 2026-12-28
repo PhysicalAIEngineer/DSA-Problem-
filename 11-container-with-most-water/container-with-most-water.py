@@ -1,33 +1,33 @@
-# Optimal Code
+# Brute Force Code & Optimal Code
 class Solution:
-    # find the maximum amount of water that can be contained between two lines
-    def maxArea(self, height: List[int]) -> int:
-        # total number of vertical lines
+    def maxArea(self, height):
+        #  total number of vertical lines.
         n = len(height)
-        # intialize two pointer
-        # left start as first line
-        # right start as end line
-        left = 0
-        right = n - 1
-        # store the maximum water found so 
-        maximum_water = 0
-        # continue until the two poitner meet
-        while left < right:
-            # height of the container is limited by the shorter of the two lines
-            container_height = min(height[left], height[right])
-            # width of the container is the distance between the two pointer
-            container_width = right - left
-            # calculate the area formed by the current pair of lines
-            current_area = container_height * container_width
-            # update the maximum area found so far
-            maximum_water = max(maximum_water, current_area)
-            # move the pointer pointing to the shorter line, since moving the taller line cannot increase the area
-            if height[left] < height[right]:
-                left += 1
-            else:
-                right -= 1
-        # return the maximum amount of water
-        return maximum_water
+        # snitialize two pointers:
+        # i starts at the leftmost line.
+        # j starts at the rightmost line.
+        i = 0
+        j = n - 1
+        # stores the maximum water container area found so far.
+        water = 0
+        # continue while the two pointers have not crossed.
+        while i < j:
+            # amount of water that can be stored depends on the shorter of the two boundary lines therefore, the effective height is the minimum of height[i] and height[j].
+            h = min(height[i], height[j])
+            # calculate the width between the two boundary lines the width is the difference between their indices.
+            w = j - i
+            # calculate the area of water that can be stored between the current two lines Area = Height * Width
+            area = h * w
+            # update the maximum area if the current container can hold more water than the previous best container.
+            water = max(water, area)
+            # move the left pointer towards the right skip all lines whose heights are less than or equal to the current limiting height these lines cannot produce a larger area with the current right boundary because the width will decrease and the effective height cannot increase.
+            while i < j and height[i] <= h:
+                i += 1
+            # move the right pointer towards the left similarly, skip all lines whose heights are less than or equal to the current limiting height this helps us search for a potentially taller boundary.
+            while i < j and height[j] <= h:
+                j -= 1
+        # return the maximum water container area found.
+        return water
 
 # Time Complexity : O(N)
 # Space Complexity : O(N)
