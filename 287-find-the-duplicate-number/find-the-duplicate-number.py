@@ -1,28 +1,31 @@
-# Optimal Code
+# Brute Force Code & Optimal Code
 class Solution:
-    def findDuplicate(self, nums: List[int]) -> int:
-        # intialize both pointers at the first index array can be treated like list where nums[i] points to the next index
+    def findDuplicate(self, nums):
+        # initialize both slow and fast pointers at nums[0] each array value as the next index to visit this creates a linked-list-like structure where: current index -> nums[current index] because the array contains n + 1 elements and every value is between 1 and n, at least one value must be repeated this repetition creates a cycle in the structure.
         slow = nums[0]
         fast = nums[0]
-        # move slow pointer one step
+        # move the slow pointer by one step.
         slow = nums[slow]
-        # move fase pointer two step
+        # move the fast pointer by two steps.
         fast = nums[nums[fast]]
-        # phase 1: find the point where slow and fast meet inside that cycle
+        # detect the cycle continue moving the pointers until they meet.
+        # 1. slow pointer moves one step at a time.
+        # 2. fast pointer moves two steps at a time.
+        # if a cycle exists, the fast pointer will eventually catch up with the slow pointer inside the cycle.
         while slow != fast:
-            # slow moves one step
+            # move slow pointer by one step.
             slow = nums[slow]
-            # fast moves two step
+            # move fast pointer by two steps.
             fast = nums[nums[fast]]
-        # phase 2: reset slow to the starting point
+        # find the entrance of the cycle reset the slow pointer to the starting position the fast pointer remains at the meeting point.
         slow = nums[0]
-        # move both pointer one step at a time they will meet at the start of the cycle which represents the duplicate number
+        # move both pointers one step at a time the distance from the starting position to the cycle entrance is equal to the distance from the meeting point to the cycle entrance when measured along the cyclc therefore, the two pointers will meet exactly at the entrance of the cycle.
         while slow != fast:
-            # move slow one step
+            # move slow pointer by one step.
             slow = nums[slow]
-            # move fast one step
+            # move fast pointer by one step.
             fast = nums[fast]
-        # return meeting point is duplicates numbers
+        # cycle entrance corresponds to the duplicate number.
         return slow
 
 # Time Complexity : O(N)
